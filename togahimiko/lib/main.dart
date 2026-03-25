@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -31,7 +32,7 @@ class AboutPage extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: const [
-              HeroSection(),
+              Profile(),
               SizedBox(height: 20),
               QuoteSection(),
               SizedBox(height: 20),
@@ -49,8 +50,8 @@ class AboutPage extends StatelessWidget {
   }
 }
 
-class HeroSection extends StatelessWidget {
-  const HeroSection({super.key});
+class Profile extends StatelessWidget {
+  const Profile({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -113,10 +114,6 @@ class QuoteSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '名台詞',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
           const SizedBox(height: 10),
           SizedBox(
             height: 80,
@@ -154,59 +151,116 @@ class ProfileSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '個人檔案',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 10),
-          infoRow(Icons.person, '姓名', 'とがひみこ'),
-          const SizedBox(height: 8),
-          infoRow(Icons.flash_on, '個性', '變身'),
-          const SizedBox(height: 8),
-          infoRow(Icons.cake, '生日', '8/7'),
-          const SizedBox(height: 8),
-          infoRow(Icons.group, '所屬團體', '敵聯盟'),
-        ],
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '個人檔案',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            infoRow(Icons.person, '姓名', 'とがひみこ'),
+            const SizedBox(height: 8),
+            infoRow(Icons.flash_on, '個性', '變身'),
+            const SizedBox(height: 8),
+            infoRow(Icons.cake, '生日', '8/7'),
+            const SizedBox(height: 8),
+            infoRow(Icons.group, '所屬團體', '敵聯盟'),
+          ],
+        ),
       ),
     );
   }
 }
 
-class TagSection extends StatelessWidget {
+class TagSection extends StatefulWidget {
   const TagSection({super.key});
 
-  Widget tag(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 233, 199, 9),
-        borderRadius: BorderRadius.circular(20),
+  @override
+  State<TagSection> createState() => _TagSectionState();
+}
+
+class _TagSectionState extends State<TagSection>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  final List<String> _tags = const ['虎牙', '丸子頭', '水手服', '病嬌', '嗜血'];
+  final List<double> _phases = const [0.0, 0.9, 1.8, 2.7, 3.6];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Widget tag(String text, double offsetY) {
+    return Transform.translate(
+      offset: Offset(0, offsetY),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color.fromARGB(255, 233, 199, 9),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(
+              color: Color.fromARGB(40, 0, 0, 0),
+              blurRadius: 8,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Text(
+          text,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
       ),
-      child: Text(text),
     );
+  }
+
+  double _bubbleOffset(double phase) {
+    final progress = _controller.value * 2 * 3.1415926535;
+    return 4 * sin(progress + phase);
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '萌點',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [tag('虎牙'), tag('丸子頭'), tag('水手服'), tag('病嬌'), tag('嗜血')],
-          ),
-        ],
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '萌點',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: List.generate(_tags.length, (index) {
+                    return tag(_tags[index], _bubbleOffset(_phases[index]));
+                  }),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
